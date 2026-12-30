@@ -1,6 +1,8 @@
 package ma.dentalPro.ui.modules.patient.view;
 
 import java.awt.*;
+import ma.dentalPro.ui.modules.clinical.controller.WaitingRoomController;
+import ma.dentalPro.ui.modules.clinical.controller.ConsultationController;
 import ma.dentalPro.ui.modules.clinical.controller.AppointmentController;
 import ma.dentalPro.ui.modules.clinical.view.AppointmentsView;
 import ma.dentalPro.ui.modules.clinical.controller.CatalogController;
@@ -149,7 +151,8 @@ public class PatientWorkspaceFrame extends JFrame implements PatientsView.Action
         var patient = controller.findById(patientId);
         var app = ApplicationContext.getInstance();
         var visits = new ma.dentalPro.ui.modules.clinical.view.ConsultationsView(
-                app.getBean(ma.dentalPro.ui.modules.clinical.controller.ConsultationController.class), patientId,
+                app.getBean(ma.dentalPro.ui.modules.clinical.controller.ConsultationController.class),
+                app.getBean(WaitingRoomController.class), patientId,
                 app.getBean(ma.dentalPro.ui.modules.invoice.controller.api.InvoiceController.class), principal);
         showPage("RECORD", new MedicalRecordPanel(patient, this::showPatients,
                 () -> editMedicalRecord(patientId), visits));
@@ -174,9 +177,18 @@ public class PatientWorkspaceFrame extends JFrame implements PatientsView.Action
                 sidebar.select(page);
                 configureBackContext();
             }
+            case "WAITING_ROOM" -> {
+                var app = ApplicationContext.getInstance();
+                showPage(page, new ma.dentalPro.ui.modules.clinical.view.WaitingRoomView(
+                        app.getBean(WaitingRoomController.class), app.getBean(AppointmentController.class),
+                        app.getBean(ConsultationController.class), principal, false, () -> {}));
+                sidebar.select(page);
+                configureBackContext();
+            }
             case "APPOINTMENTS" -> {
                 var agenda = ApplicationContext.getInstance().getBean(AppointmentController.class);
-                showPage(page, new AppointmentsView(agenda, principal));
+                showPage(page, new AppointmentsView(agenda,
+                        ApplicationContext.getInstance().getBean(WaitingRoomController.class), principal));
                 sidebar.select(page);
                 configureBackContext();
             }

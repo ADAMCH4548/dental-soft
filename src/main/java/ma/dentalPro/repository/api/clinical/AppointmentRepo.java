@@ -11,6 +11,8 @@ public interface AppointmentRepo {
     List<Appointment> findBetween(LocalDateTime from, LocalDateTime to, Long doctorId);
     List<Appointment> findByPatient(Long patientId);
     Optional<Appointment> findById(Long id);
+    void lockAppointment(Long id);
+    boolean isWaiting(Long id);
     Long insert(Long medicalRecordId, AppointmentSlot slot);
     void update(Long id, Long medicalRecordId, AppointmentSlot slot);
     void cancel(Long id);

@@ -115,6 +115,9 @@ public class AppointmentServiceImpl implements AppointmentService {
     }
 
     private Appointment requireEditable(Long id) {
+        appointments.lockAppointment(id);
+        if (appointments.isWaiting(id))
+            throw new BusinessRuleException("Retirez le patient de la salle d’attente avant de modifier ce rendez-vous.");
         var current = appointments.findById(id)
                 .orElseThrow(() -> new BusinessRuleException("Rendez-vous introuvable."));
         if (current.status() == AppointmentStatus.CANCELLED)

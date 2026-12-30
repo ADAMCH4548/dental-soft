@@ -11,6 +11,7 @@ import ma.dentalPro.domain.enums.AppointmentStatus;
 import ma.dentalPro.dto.reference.Choice;
 import ma.dentalPro.dto.security.authentication.UserPrincipal;
 import ma.dentalPro.ui.modules.clinical.controller.AppointmentController;
+import ma.dentalPro.ui.modules.clinical.controller.WaitingRoomController;
 import ma.dentalPro.ui.modules.clinical.controller.Privileges;
 import ma.dentalPro.ui.modules.common.ListTable;
 import ma.dentalPro.ui.modules.common.ListTable.Column;
@@ -21,6 +22,7 @@ import ma.dentalPro.ui.view.palette.alert.Alert;
 /** Day planning of the cabinet. */
 public class AppointmentsView extends JPanel {
     private final AppointmentController controller;
+    private final WaitingRoomController room;
     private final UserPrincipal user;
     private final JTextField day = new JTextField(LocalDate.now().format(Ui.DATE), 10);
     private final JComboBox<Choice> doctorFilter = new JComboBox<>();
@@ -33,9 +35,10 @@ public class AppointmentsView extends JPanel {
             new Column<>("État", a -> a.status() == AppointmentStatus.CANCELLED ? "Annulé"
                     : a.consultationId() != null ? "Consulté" : "Planifié"));
 
-    public AppointmentsView(AppointmentController controller,
+    public AppointmentsView(AppointmentController controller, WaitingRoomController room,
                             UserPrincipal user) {
         this.controller = controller;
+        this.room = room;
         this.user = user;
 
         doctorFilter.addItem(new Choice(null, "Tous les médecins"));
@@ -54,9 +57,13 @@ public class AppointmentsView extends JPanel {
                 () -> WeekDialog.show(this, controller, user, Ui.date(day.getText()))));
         var actions = Ui.row();
         if (Privileges.has(user, Privileges.APPOINTMENT_MANAGE)) {
-            actions.add(Ui.button("Nouveau rendez-vous", Theme.Symbol.ADD, true, () -> edit(null)));
+            actions.add(Ui.button("Nouveau RDV", Theme.Symbol.ADD, true, () -> edit(null)));
             actions.add(Ui.button("Modifier", Theme.Symbol.EDIT, false, () -> edit(table.require())));
-            actions.add(Ui.button("Annuler le rendez-vous", Theme.Symbol.DELETE, false, this::cancel));
+            actions.add(Ui.button("Annuler le RDV", Theme.Symbol.DELETE, false, this::cancel));
+            actions.add(Ui.button("En salle d’attente", Theme.Symbol.PATIENT, false, () -> {
+                room.arrive(table.require().id(), user);
+                Alert.success(this, "Arrivée enregistrée en salle d’attente.");
+            }));
         }
         Ui.layout(this, "Rendez-vous", Theme.Symbol.APPOINTMENT, filters, table, actions);
         refresh();
@@ -92,7 +99,7 @@ public class AppointmentsView extends JPanel {
         } else {
             select(doctor, user.id());
         }
-        Ui.form(this, current == null ? "Nouveau rendez-vous" : "Modifier le rendez-vous", () -> {
+        Ui.form(this, current == null ? "Nouveau RDV" : "Modifier le rendez-vous", () -> {
             var p = patient.selected();
             var d = (Choice) doctor.getSelectedItem();
             var begin = Ui.date(date.getText()).atTime(Ui.time(time.getText()));

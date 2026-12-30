@@ -165,6 +165,12 @@ public class ApplicationContext {
                     new ma.dentalPro.repository.mySql.clinical.ReferenceRepoImpl(connection), transactionManager);
             beansByClass.put(ma.dentalPro.ui.modules.clinical.controller.ConsultationController.class,
                     new ma.dentalPro.ui.modules.clinical.controller.ConsultationController(clinical));
+            var waitingRoom = new ma.dentalPro.service.clinical.impl.WaitingRoomService(
+                    new ma.dentalPro.repository.mySql.clinical.WaitingRoomRepo(connection),
+                    new ma.dentalPro.repository.mySql.clinical.AppointmentRepoImpl(connection),
+                    new ma.dentalPro.repository.mySql.clinical.ReferenceRepoImpl(connection), clinical, transactionManager);
+            beansByClass.put(ma.dentalPro.ui.modules.clinical.controller.WaitingRoomController.class,
+                    new ma.dentalPro.ui.modules.clinical.controller.WaitingRoomController(waitingRoom));
             var agenda = new ma.dentalPro.service.clinical.impl.AppointmentServiceImpl(
                     new ma.dentalPro.repository.mySql.clinical.AppointmentRepoImpl(connection),
                     new ma.dentalPro.repository.mySql.clinical.ReferenceRepoImpl(connection), transactionManager);

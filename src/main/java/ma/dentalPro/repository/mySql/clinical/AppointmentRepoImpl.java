@@ -46,6 +46,15 @@ public class AppointmentRepoImpl implements AppointmentRepo {
                 .stream().findFirst();
     }
 
+    @Override public void lockAppointment(Long id) {
+        Jdbc.query(connection, rs -> rs.getLong(1), "SELECT id FROM appointment WHERE id = ? FOR UPDATE", id);
+    }
+
+    @Override public boolean isWaiting(Long id) {
+        return !Jdbc.query(connection, rs -> rs.getLong(1),
+                "SELECT id FROM waiting_entry WHERE appointment_id = ? AND active = TRUE", id).isEmpty();
+    }
+
     @Override public Long insert(Long recordId, AppointmentSlot r) {
         return Jdbc.insert(connection, """
                 INSERT INTO appointment (medical_record_id, doctor_id, start_time, end_time, reason, admin_notes)
