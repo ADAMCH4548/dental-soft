@@ -13,13 +13,17 @@ public class MedicalRecordPanel extends JPanel {
     }
 
     public MedicalRecordPanel(PatientDetailsDto patient, Runnable back, Runnable edit) {
+        this(patient, back, edit, null);
+    }
+
+    public MedicalRecordPanel(PatientDetailsDto patient, Runnable back, Runnable edit, JPanel visits) {
         super(new BorderLayout(Theme.SPACE_MD, Theme.SPACE_MD));
         setBackground(Theme.BACKGROUND);
         setBorder(BorderFactory.createEmptyBorder(
                 Theme.SPACE_MD, Theme.SPACE_MD, Theme.SPACE_MD, Theme.SPACE_MD));
         add(buildHeader(patient, back, edit), BorderLayout.NORTH);
         add(buildPatientProfile(patient), BorderLayout.WEST);
-        add(buildMedicalTabs(), BorderLayout.CENTER);
+        add(buildMedicalTabs(visits), BorderLayout.CENTER);
         add(buildStatistics(), BorderLayout.SOUTH);
     }
 
@@ -73,13 +77,14 @@ public class MedicalRecordPanel extends JPanel {
         return profile;
     }
 
-    private JTabbedPane buildMedicalTabs() {
+    private JTabbedPane buildMedicalTabs(JPanel visits) {
         var tabs = new JTabbedPane(JTabbedPane.TOP, JTabbedPane.SCROLL_TAB_LAYOUT);
         tabs.setFont(Theme.font(java.awt.Font.BOLD, 14));
         tabs.setBackground(Theme.SURFACE); tabs.setForeground(Theme.TEXT);
         addTab(tabs, "Rendez-vous", Theme.Symbol.APPOINTMENT,
                 "Les rendez-vous de ce patient apparaîtront ici.");
-        addTab(tabs, "Consultations", Theme.Symbol.CONSULTATION,
+        if (visits != null) tabs.addTab("Consultations", visits);
+        else addTab(tabs, "Consultations", Theme.Symbol.CONSULTATION,
                 "L'historique des consultations apparaîtra ici.");
         addTab(tabs, "Ordonnances", Theme.Symbol.PRESCRIPTION,
                 "Les prescriptions et ordonnances apparaîtront ici.");

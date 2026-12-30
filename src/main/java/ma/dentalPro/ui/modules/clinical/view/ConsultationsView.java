@@ -1,0 +1,72 @@
+package ma.dentalPro.ui.modules.clinical.view;
+
+import javax.swing.*;
+import ma.dentalPro.dto.consultation.response.ConsultationDto;
+import ma.dentalPro.dto.security.authentication.UserPrincipal;
+import ma.dentalPro.ui.modules.clinical.controller.ConsultationController;
+import ma.dentalPro.ui.modules.clinical.controller.Privileges;
+import ma.dentalPro.ui.modules.common.ListTable;
+import ma.dentalPro.ui.modules.common.ListTable.Column;
+import ma.dentalPro.ui.modules.common.Ui;
+import ma.dentalPro.ui.modules.invoice.controller.api.InvoiceController;
+import ma.dentalPro.ui.view.palette.Theme;
+import ma.dentalPro.ui.view.palette.alert.Alert;
+
+public class ConsultationsView extends JPanel {
+    private final ConsultationController controller;
+    private final long patientId;
+    private final InvoiceController invoices;
+    private final UserPrincipal user;
+    private final ListTable<ConsultationDto> table = new ListTable<>(
+            new Column<>("Date", c -> Theme.formatDateTime(c.date())),
+            new Column<>("Patient", ConsultationDto::patientName),
+            new Column<>("Médecin", ConsultationDto::doctorName),
+            new Column<>("Motif", ConsultationDto::reason),
+            new Column<>("Total", c -> Ui.money(c.total())),
+            new Column<>("État", c -> c.isOpen() ? "En cours" : c.invoiceId() == null ? "Validée" : "Facturée"));
+
+    public ConsultationsView(ConsultationController controller, long patientId,
+                             InvoiceController invoices, UserPrincipal user) {
+        this.controller = controller;
+        this.invoices = invoices;
+        this.user = user;
+        this.patientId = patientId;
+        var filters = Ui.row(Ui.button("Actualiser", Theme.Symbol.REFRESH, false, this::refresh));
+
+        var actions = Ui.row(Ui.button("Ouvrir", Theme.Symbol.DETAILS, false, this::open));
+        if (Privileges.has(user, Privileges.CONSULTATION_MANAGE)) {
+            actions.add(Ui.button("Consultation sans rendez-vous", Theme.Symbol.ADD, true, this::walkIn));
+        }
+        if (Privileges.has(user, "INVOICE_CREATE")) {
+            actions.add(Ui.button("Créer la facture", Theme.Symbol.FINANCE, false, this::invoice));
+        }
+        Ui.layout(this, "Consultations", Theme.Symbol.CONSULTATION, filters, table, actions);
+        refresh();
+    }
+
+    private void refresh() {
+        table.setRows(controller.findAll(user).stream()
+                .filter(c -> c.patientId() == patientId).toList());
+    }
+
+    private void open() {
+        ConsultationDialog.show(this, controller, user, controller.findById(table.require().id(), user));
+        refresh();
+    }
+
+    private void walkIn() {
+        var reason = new JTextField(24);
+        var created = new ConsultationDto[1];
+        Ui.form(this, "Consultation sans rendez-vous", () -> {
+            created[0] = controller.startWalkIn(patientId, reason.getText(), user);
+        }, "Motif", reason);
+        if (created[0] != null) ConsultationDialog.show(this, controller, user, created[0]);
+        refresh();
+    }
+
+    private void invoice() {
+        var created = invoices.createFromConsultation(table.require().id(), user);
+        Alert.success(this, "Facture " + created.number() + " créée (brouillon).");
+        refresh();
+    }
+}
