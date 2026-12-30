@@ -12,4 +12,6 @@ public interface DocumentService {
     /** Prescription made of medication lines. */
     void createPrescription(Long consultationId, Long doctorId, PrescriptionRequest request);
     void createCertificate(Long consultationId, Long doctorId, CertificateRequest request);
+
+    void exportPdf(Long documentId, java.nio.file.Path outputPath);
 }

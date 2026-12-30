@@ -80,7 +80,7 @@ class ConsultationServiceImplTest {
 
     @Test void documentsBelongToOneVisit() {
         var docs = new DocumentServiceImpl(new DocumentRepoImpl(db.connection),
-                new ConsultationRepoImpl(db.connection));
+                new ConsultationRepoImpl(db.connection), "Cabinet", "Rabat", "0500");
         var id = ready();
         var request = new PrescriptionRequest(List.of(new PrescriptionItem("Produit test", "", "", "")));
         docs.createPrescription(id, DOCTOR, request);
@@ -96,7 +96,7 @@ class ConsultationServiceImplTest {
 
     @Test void refusesUnauthorizedOrInvalidDocuments() {
         var docs = new DocumentServiceImpl(new DocumentRepoImpl(db.connection),
-                new ConsultationRepoImpl(db.connection));
+                new ConsultationRepoImpl(db.connection), "Cabinet", "Rabat", "0500");
         var id = ready();
         assertThrows(BusinessRuleException.class, () -> docs.createPrescription(id, OTHER, "Test"));
         assertThrows(BusinessRuleException.class, () -> docs.createCertificate(id, OTHER, new CertificateRequest(1, "")));
@@ -107,5 +107,15 @@ class ConsultationServiceImplTest {
         var id = ready();
         assertTrue(service.findByPatient(5L).stream().anyMatch(c -> c.id() == id));
         assertTrue(service.findByPatient(2L).stream().noneMatch(c -> c.id() == id));
+    }
+
+    @Test void prescriptionPdf(@org.junit.jupiter.api.io.TempDir java.nio.file.Path folder) throws Exception {
+        var docs = new DocumentServiceImpl(new DocumentRepoImpl(db.connection),
+                new ConsultationRepoImpl(db.connection), "Cabinet", "Rabat", "0500");
+        var id = ready();
+        docs.createPrescription(id, DOCTOR, "Produit test");
+        var path = folder.resolve("ordonnance.pdf");
+        docs.exportPdf(docs.findByConsultation(id).getFirst().id(), path);
+        assertTrue(java.nio.file.Files.readString(path, java.nio.charset.StandardCharsets.ISO_8859_1).startsWith("%PDF-"));
     }
 }

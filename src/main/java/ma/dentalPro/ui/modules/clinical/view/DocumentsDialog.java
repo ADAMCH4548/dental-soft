@@ -16,6 +16,7 @@ import ma.dentalPro.ui.modules.common.ListTable;
 import ma.dentalPro.ui.modules.common.ListTable.Column;
 import ma.dentalPro.ui.modules.common.Ui;
 import ma.dentalPro.ui.view.palette.Theme;
+import ma.dentalPro.ui.view.palette.alert.Alert;
 
 /** Prescriptions and certificates of one consultation. */
 public final class DocumentsDialog {
@@ -63,6 +64,16 @@ public final class DocumentsDialog {
             text.setCaretPosition(0);
             JOptionPane.showMessageDialog(dialog, new JScrollPane(text), document.reference(),
                     JOptionPane.PLAIN_MESSAGE);
+        }));
+        refresh.run();
+        table.setPreferredSize(new Dimension(800, 300));
+        actions.add(Ui.button("Exporter en PDF", Theme.Symbol.SAVE, false, () -> {
+            var document = table.require();
+            var path = Ui.choosePdf(table, (document.type() == DocumentType.PRESCRIPTION
+                    ? "ordonnance-" : "certificat-") + document.id());
+            if (path == null) return;
+            controller.exportPdf(document.id(), path, user);
+            Alert.success(table, "Document enregistré :\n" + path.toAbsolutePath());
         }));
         refresh.run();
         table.setPreferredSize(new Dimension(800, 300));

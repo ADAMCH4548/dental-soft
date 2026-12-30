@@ -165,7 +165,7 @@ public class ApplicationContext {
                     new ma.dentalPro.ui.modules.invoice.controller.impl.InvoiceControllerImpl(invoices));
             var documents = new ma.dentalPro.service.clinical.impl.DocumentServiceImpl(
                     new ma.dentalPro.repository.mySql.clinical.DocumentRepoImpl(connection),
-                    new ma.dentalPro.repository.mySql.clinical.ConsultationRepoImpl(connection));
+                    new ma.dentalPro.repository.mySql.clinical.ConsultationRepoImpl(connection), clinic::get);
             beansByClass.put(ma.dentalPro.ui.modules.clinical.controller.DocumentController.class,
                     new ma.dentalPro.ui.modules.clinical.controller.DocumentController(documents));
             var clinical = new ma.dentalPro.service.clinical.impl.ConsultationServiceImpl(

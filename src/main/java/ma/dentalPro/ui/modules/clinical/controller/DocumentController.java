@@ -32,4 +32,9 @@ public class DocumentController {
         require(u, CONSULTATION_MANAGE);
         service.createCertificate(consultationId, u.id(), request);
     }
+
+    public void exportPdf(Long documentId, java.nio.file.Path path, UserPrincipal u) {
+        require(u, CONSULTATION_MANAGE);
+        service.exportPdf(documentId, path);
+    }
 }
