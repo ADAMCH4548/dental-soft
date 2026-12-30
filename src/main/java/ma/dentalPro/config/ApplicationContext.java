@@ -151,7 +151,12 @@ public class ApplicationContext {
                             new ma.dentalPro.repository.mySql.invoice.InvoiceRepoImpl(connection),
                             new ma.dentalPro.repository.mySql.invoice.BillableConsultationRepoImpl(connection),
                             transactionManager));
-            var invoicePdf = new ma.dentalPro.service.invoice.impl.InvoicePdfServiceImpl("DentalSoft", "", "");
+            var clinic = new ma.dentalPro.service.admin.ClinicService(
+                    new ma.dentalPro.repository.mySql.clinical.ClinicRepoImpl(connection),
+                    new ma.dentalPro.dto.clinic.ClinicInfo("DentalSoft", "", ""));
+            beansByClass.put(ma.dentalPro.ui.modules.admin.ClinicController.class,
+                    new ma.dentalPro.ui.modules.admin.ClinicController(clinic));
+            var invoicePdf = new ma.dentalPro.service.invoice.impl.InvoicePdfServiceImpl(clinic::get);
             var invoices = new ma.dentalPro.service.invoice.impl.InvoiceServiceImpl(
                     new ma.dentalPro.repository.mySql.invoice.InvoiceRepoImpl(connection),
                     new ma.dentalPro.repository.mySql.invoice.BillableConsultationRepoImpl(connection),

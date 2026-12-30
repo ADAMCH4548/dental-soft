@@ -32,8 +32,16 @@ public final class AppSidebar extends JPanel {
             addItem(menu, "PATIENTS", "Patients", Theme.Symbol.PATIENT, navigation);
         if (rights.contains("INVOICE_READ"))
             addItem(menu, "INVOICES", "Factures", Theme.Symbol.FINANCE, navigation);
+        if (manageAccounts)
+            addItem(menu, "CLINIC", "Cabinet", Theme.Symbol.SETTINGS, navigation);
+        if (agenda && rights.contains("INVOICE_READ") && rights.contains("CONSULTATION_READ"))
+            addItem(menu, "DAY_VIEW", "Activité du jour", Theme.Symbol.CALENDAR, navigation);
         if (agenda)
             addItem(menu, "WAITING_ROOM", "Salle d’attente", Theme.Symbol.APPOINTMENT, navigation);
+        if (manageAccounts)
+            addItem(menu, "CLINIC", "Cabinet", Theme.Symbol.SETTINGS, navigation);
+        if (agenda && rights.contains("INVOICE_READ") && rights.contains("CONSULTATION_READ"))
+            addItem(menu, "DAY_VIEW", "Activité du jour", Theme.Symbol.CALENDAR, navigation);
         if (agenda)
             addItem(menu, "APPOINTMENTS", "Rendez-vous", Theme.Symbol.PATIENT, navigation);
         if (manageCatalog)

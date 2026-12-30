@@ -13,6 +13,7 @@ DROP TABLE IF EXISTS consultation;
 DROP TABLE IF EXISTS appointment;
 DROP TABLE IF EXISTS procedure_catalog;
 DROP TABLE IF EXISTS waiting_entry;
+DROP TABLE IF EXISTS clinic_info;
 DROP TABLE IF EXISTS patient_antecedents;
 DROP TABLE IF EXISTS medecins;
 DROP TABLE IF EXISTS secretaires;
@@ -679,4 +680,12 @@ CREATE TABLE IF NOT EXISTS waiting_entry (
         REFERENCES dossiers_medicaux (id_dossier) ON DELETE CASCADE,
     CONSTRAINT fk_waiting_doctor FOREIGN KEY (doctor_id) REFERENCES medecins (id_utilisateur),
     CONSTRAINT fk_waiting_appointment FOREIGN KEY (appointment_id) REFERENCES appointment (id)
+);
+
+CREATE TABLE IF NOT EXISTS clinic_info (
+    id      INT NOT NULL,
+    name    VARCHAR(100) NOT NULL,
+    address VARCHAR(200) NOT NULL,
+    phone   VARCHAR(30) NOT NULL,
+    CONSTRAINT pk_clinic_info PRIMARY KEY (id)
 );

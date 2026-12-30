@@ -43,3 +43,17 @@ après les migrations du catalogue et de l’agenda. Pour une installation neuve
 Le service `InvoiceDraftService` crée un brouillon à partir des actes d’une consultation validée.
 Il conserve les prix appliqués et refuse une deuxième facture pour la même consultation.
 Le sprint 1 couvre le calcul et la persistance. L’écran de facturation, la validation et l’export PDF relèvent du sprint 2.
+
+## Sprint 2
+
+Pour une base déjà à jour du sprint 1, appliquez les scripts suivants dans MySQL puis reconnectez-vous.
+Pour une installation neuve, seul le schéma complet est nécessaire.
+
+1. [Facturation](src/main/resources/db/s2_factures.sql) pour valider les factures et les exporter en PDF.
+2. [Consultations](src/main/resources/db/s2_consultations.sql) pour ouvrir une visite depuis le dossier médical.
+3. [Salle d’attente](src/main/resources/db/waiting-room.sql) pour gérer les arrivées et démarrer les soins.
+4. [Cabinet](src/main/resources/db/s2_cabinet.sql) pour personnaliser les coordonnées sur les factures.
+
+Le médecin et le secrétariat retrouvent les rendez-vous, les visites ouvertes et les brouillons de facture
+dans **Activité du jour**. Le secrétariat ne reçoit pas les observations ni les diagnostics.
+Les fonctions de documents médicaux et les notifications du sprint suivant restent hors de cette livraison.
