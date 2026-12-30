@@ -21,6 +21,11 @@ public class ConsultationController {
         return service.findAll().stream().map(c -> visibleTo(c, u)).toList();
     }
 
+    public List<ConsultationDto> findByPatient(long patientId, UserPrincipal user) {
+        require(user, CONSULTATION_READ);
+        return service.findByPatient(patientId).stream().map(c -> visibleTo(c, user)).toList();
+    }
+
     public ConsultationDto findById(Long id, UserPrincipal u) {
         require(u, CONSULTATION_READ);
         return visibleTo(service.findById(id), u);

@@ -9,6 +9,7 @@ import java.util.Optional;
 public interface ConsultationRepo {
     /** Newest first, acts included. */
     List<Consultation> findAll();
+    List<Consultation> findByPatient(long patientId);
     Optional<Consultation> findById(Long id);
     Optional<Consultation> findByIdForUpdate(Long id);
     Long insert(Long medicalRecordId, Long appointmentId, Long doctorId, LocalDateTime date, String reason);

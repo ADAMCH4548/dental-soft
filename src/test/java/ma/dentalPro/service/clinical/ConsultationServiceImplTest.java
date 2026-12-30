@@ -103,4 +103,9 @@ class ConsultationServiceImplTest {
         assertThrows(BusinessRuleException.class, () -> docs.createCertificate(id, DOCTOR, new CertificateRequest(91, "")));
         assertTrue(docs.findByConsultation(id).isEmpty());
     }
+    @Test void actsBelongToTheSelectedPatient() {
+        var id = ready();
+        assertTrue(service.findByPatient(5L).stream().anyMatch(c -> c.id() == id));
+        assertTrue(service.findByPatient(2L).stream().noneMatch(c -> c.id() == id));
+    }
 }

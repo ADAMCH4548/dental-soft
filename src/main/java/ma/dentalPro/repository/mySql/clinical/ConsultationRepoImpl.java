@@ -34,6 +34,11 @@ public class ConsultationRepoImpl implements ConsultationRepo {
         return Jdbc.query(connection, this::map, SELECT + "ORDER BY c.consultation_date DESC, c.id DESC");
     }
 
+    @Override public List<Consultation> findByPatient(long patientId) {
+        return Jdbc.query(connection, this::map, SELECT
+                + "WHERE p.id_patient = ? ORDER BY c.consultation_date DESC, c.id DESC", patientId);
+    }
+
     @Override public Optional<Consultation> findById(Long id) {
         return Jdbc.query(connection, this::map, SELECT + "WHERE c.id = ?", id).stream().findFirst();
     }

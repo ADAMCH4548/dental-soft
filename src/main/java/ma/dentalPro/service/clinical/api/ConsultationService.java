@@ -10,6 +10,7 @@ import java.util.List;
 /** Every write takes the connected doctor: only the owner can change a consultation. */
 public interface ConsultationService {
     List<ConsultationDto> findAll();
+    List<ConsultationDto> findByPatient(long patientId);
     ConsultationDto findById(Long id);
     ConsultationDto startFromAppointment(Long appointmentId, Long doctorId);
     ConsultationDto startWalkIn(Long patientId, Long doctorId, String reason);

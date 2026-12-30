@@ -152,8 +152,8 @@ public class PatientWorkspaceFrame extends JFrame implements PatientsView.Action
         var app = ApplicationContext.getInstance();
         var visits = new ma.dentalPro.ui.modules.clinical.view.ConsultationsView(
                 app.getBean(ma.dentalPro.ui.modules.clinical.controller.ConsultationController.class),
-                app.getBean(WaitingRoomController.class), patientId,
-                app.getBean(ma.dentalPro.ui.modules.invoice.controller.api.InvoiceController.class), principal);
+                app.getBean(WaitingRoomController.class),
+                app.getBean(ma.dentalPro.ui.modules.invoice.controller.api.InvoiceController.class), principal, patientId);
         showPage("RECORD", new MedicalRecordPanel(patient, this::showPatients,
                 () -> editMedicalRecord(patientId), visits));
         configureBackContext();

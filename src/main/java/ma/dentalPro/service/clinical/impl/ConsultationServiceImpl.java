@@ -52,6 +52,10 @@ public class ConsultationServiceImpl implements ConsultationService {
         return ConsultationDtoMapper.toDtos(consultations.findAll());
     }
 
+    @Override public List<ConsultationDto> findByPatient(long patientId) {
+        return ConsultationDtoMapper.toDtos(consultations.findByPatient(patientId));
+    }
+
     @Override public ConsultationDto findById(Long id) {
         return consultations.findById(id).map(ConsultationDtoMapper::toDto)
                 .orElseThrow(() -> new BusinessRuleException("Consultation introuvable."));
