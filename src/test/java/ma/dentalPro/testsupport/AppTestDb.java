@@ -30,6 +30,7 @@ public final class AppTestDb implements AutoCloseable {
             }
         }
         // The demo rows carry explicit ids: move the H2 sequences past them.
+        restart("procedure_catalog", "id");
         restart("dossiers_medicaux", "id_dossier");
         restart("utilisateurs", "id_utilisateur");
         restart("privileges", "id_privilege");

@@ -1,6 +1,8 @@
 package ma.dentalPro.ui.modules.patient.view;
 
 import java.awt.*;
+import ma.dentalPro.ui.modules.clinical.controller.CatalogController;
+import ma.dentalPro.ui.modules.clinical.view.CatalogView;
 import ma.dentalPro.ui.modules.admin.AccountController;
 import ma.dentalPro.ui.modules.admin.AccountsView;
 import javax.swing.*;
@@ -56,7 +58,7 @@ public class PatientWorkspaceFrame extends JFrame implements PatientsView.Action
         var shell = new JPanel(new BorderLayout());
         shell.setBackground(Theme.BACKGROUND);
         shell.add(new AppHeader(principal, this::handleUserMenu), BorderLayout.NORTH);
-        sidebar = new AppSidebar(this::navigateMain, manageAccounts);
+        sidebar = new AppSidebar(this::navigateMain, manageAccounts, CatalogController.canManage(principal));
         shell.add(sidebar, BorderLayout.WEST);
         shell.add(content, BorderLayout.CENTER);
         shell.add(contextSidebar, BorderLayout.EAST);
@@ -158,6 +160,13 @@ public class PatientWorkspaceFrame extends JFrame implements PatientsView.Action
     private void navigateMain(String page) {
         switch (page) {
             case PATIENTS, "ACCOUNTS" -> showPatients();
+            case "CATALOG" -> {
+                if (!CatalogController.canManage(principal)) return;
+                var catalog = ApplicationContext.getInstance().getBean(CatalogController.class);
+                showPage(page, new CatalogView(catalog, principal));
+                sidebar.select(page);
+                configureBackContext();
+            }
             case "PROFILE" -> showCurrentProfile();
             case "DASHBOARD" -> { showPage("DASHBOARD", new ma.dentalPro.ui.modules.m6.view.DashboardView(ApplicationContext.getInstance().getBean(ma.dentalPro.ui.modules.m6.controller.impl.DashboardController.class))); configureBackContext(); }
             case "CHARGES" -> { showPage("CHARGES", new ma.dentalPro.ui.modules.m6.view.ChargeView(ApplicationContext.getInstance().getBean(ma.dentalPro.ui.modules.m6.controller.impl.ChargeController.class))); configureBackContext(); }

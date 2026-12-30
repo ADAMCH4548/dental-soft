@@ -17,9 +17,13 @@ Le dossier médical lie chaque patient à son numéro de dossier et au médecin 
 L’administrateur gère les comptes du personnel depuis la rubrique **Comptes du personnel**.
 Les médecins et les secrétaires conservent la gestion des patients.
 
-Pour une base créée avec le commit initial, exécutez uniquement
-[s1_comptes.sql](src/main/resources/db/s1_comptes.sql) puis reconnectez-vous.
+Pour une base créée avec le commit initial, exécutez
+[s1_comptes.sql](src/main/resources/db/s1_comptes.sql) avant la migration du catalogue.
 Ce script attribue les droits de gestion des comptes à l’administration et réserve les accès patients
 aux médecins et aux secrétaires. Pour une nouvelle installation, le schéma complet suffit.
 
-Lancez `mvn test` pour vérifier les deux modules avec une base H2 temporaire.
+Le médecin consulte, crée, modifie et désactive les actes via **Actes médicaux**.
+Sur une base existante, exécutez [s1_catalogue.sql](src/main/resources/db/s1_catalogue.sql)
+puis reconnectez-vous pour recharger les privilèges. Ce script conserve les tarifs existants.
+
+Lancez `mvn test` pour vérifier les modules avec une base H2 temporaire.
