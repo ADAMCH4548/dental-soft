@@ -66,21 +66,10 @@ public class MedicalRecordPanel extends JPanel {
         profileLine(fields, "Mutuelle", patient.mutuelle(), Theme.Symbol.INSURANCE);
         profile.add(fields, BorderLayout.CENTER);
 
-        var risks = new JPanel(new GridLayout(0, 1, 0, Theme.SPACE_XS)); risks.setOpaque(false);
-        var riskTitle = new JLabel("Antécédents importants",
-                Theme.symbol(Theme.Symbol.ANTECEDENT, 17, Theme.ERROR), JLabel.LEFT);
-        riskTitle.setFont(Theme.font(java.awt.Font.BOLD, 14)); risks.add(riskTitle);
-        if (patient.antecedents().isEmpty()) {
-            risks.add(new JLabel("Aucun antécédent déclaré"));
-        } else {
-            patient.antecedents().forEach(item -> {
-                var label = new JLabel("• [" + item.priorite() + "] " + item.libelle());
-                label.setFont(Theme.font(java.awt.Font.PLAIN, 12));
-                label.setForeground(item.priorite().name().equals("CRITIQUE") ? Theme.ERROR : Theme.TEXT);
-                risks.add(label);
-            });
-        }
-        profile.add(risks, BorderLayout.SOUTH);
+        var alerts = patient.antecedents().stream()
+                .sorted(java.util.Comparator.comparing(item -> item.priorite()))
+                .map(item -> "[" + item.priorite() + "] " + item.libelle()).toList();
+        profile.add(ma.dentalPro.ui.modules.clinical.view.AntecedentAlert.of(alerts), BorderLayout.SOUTH);
         return profile;
     }
 
