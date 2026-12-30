@@ -702,3 +702,8 @@ CREATE TABLE IF NOT EXISTS medical_document (
     CONSTRAINT fk_medical_document_consultation
         FOREIGN KEY (consultation_id) REFERENCES consultation (id) ON DELETE RESTRICT
 );
+
+INSERT INTO privileges (code, libelle) VALUES ('ANALYTICS_READ', 'Consulter les statistiques du cabinet');
+INSERT INTO role_privileges (id_role, id_privilege)
+SELECT r.id_role, p.id_privilege FROM roles r CROSS JOIN privileges p
+WHERE r.type IN ('ADMIN', 'MEDECIN') AND p.code = 'ANALYTICS_READ';
