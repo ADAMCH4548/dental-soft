@@ -55,10 +55,20 @@ Pour une installation neuve, seul le schéma complet est nécessaire.
 4. [Cabinet](src/main/resources/db/s2_cabinet.sql) pour personnaliser les coordonnées sur les factures.
 
 Le médecin et le secrétariat retrouvent les rendez-vous, les visites ouvertes et les brouillons de facture
-dans **Activité du jour**. Le secrétariat ne reçoit pas les observations ni les diagnostics.
+dans **Tableau de bord du jour**. Le secrétariat ne reçoit pas les observations ni les diagnostics.
 ### Ordonnances et certificats
 
 Sur une base existante, appliquez [s2_documents.sql](src/main/resources/db/s2_documents.sql)
 après les migrations précédentes. Le médecin peut ouvrir **Ordonnances et certificats** depuis
 la consultation du dossier patient. Seul le médecin responsable de la visite peut créer les documents.
-L’export PDF des documents médicaux reste prévu au sprint 3.
+Le bouton **Exporter en PDF** reprend les coordonnées du cabinet.
+
+## Sprint 3
+
+Sur une base existante, appliquez [s3_analytics.sql](src/main/resources/db/s3_analytics.sql)
+après les migrations du sprint 2, puis reconnectez-vous. Le schéma initial inclut déjà ces droits.
+
+- Le tableau de bord du jour présente la file d’attente dès la connexion du médecin ou du secrétariat.
+- Le secrétariat reçoit les appels du médecin dans le bandeau supérieur.
+- Depuis la fiche patient, ouvrez l’historique ou le dossier médical pour retrouver les consultations et les actes.
+- Dans **Statistiques**, le médecin consulte son activité et l’administrateur celle du cabinet. Les résultats sont exportables en CSV.

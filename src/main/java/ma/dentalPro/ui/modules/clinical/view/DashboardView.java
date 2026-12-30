@@ -17,11 +17,13 @@ import ma.dentalPro.ui.view.palette.Theme;
 
 import javax.swing.*;
 import java.time.LocalDate;
+import ma.dentalPro.ui.modules.clinical.controller.WaitingRoomController;
 
 /** Today's activity, shown after login. A doctor sees their own appointments and consultations. */
 public class DashboardView extends JPanel {
     public DashboardView(AppointmentController appointments, ConsultationController consultations,
-                         InvoiceController invoices, UserPrincipal user) {
+                         InvoiceController invoices, WaitingRoomController room, UserPrincipal user) {
+        var tabs = new JTabbedPane();
         var doctorId = user.role() == RoleType.MEDECIN ? user.id() : null;
 
         var today = new ListTable<AppointmentDto>(
@@ -37,8 +39,6 @@ public class DashboardView extends JPanel {
                 new Column<>("Patient", ConsultationDto::patientName),
                 new Column<>("Médecin", ConsultationDto::doctorName),
                 new Column<>("Motif", ConsultationDto::reason));
-        open.setRows(consultations.findAll(user).stream()
-                .filter(c -> c.isOpen() && (doctorId == null || c.doctorId().equals(doctorId))).toList());
 
         var drafts = new ListTable<InvoiceDto>(
                 new Column<>("Numéro", InvoiceDto::number),
@@ -46,10 +46,20 @@ public class DashboardView extends JPanel {
                 new Column<>("Total", i -> Ui.money(i.totalAmount())));
         drafts.setRows(invoices.findAll(user).stream().filter(i -> i.status() == InvoiceStatus.DRAFT).toList());
 
-        var tabs = new JTabbedPane();
+        Runnable reload = () -> {
+            open.setRows(consultations.findAll(user).stream()
+                    .filter(c -> c.isOpen() && (doctorId == null || c.doctorId().equals(doctorId))).toList());
+            tabs.setTitleAt(tabs.indexOfComponent(open), "Consultations en cours (" + open.getRowTotal() + ")");
+        };
+        tabs.addTab("File d’attente", new WaitingRoomView(room, appointments, consultations, user, true, reload));
         tabs.addTab("Rendez-vous du jour (" + today.getRowTotal() + ")", today);
-        tabs.addTab("Consultations en cours (" + open.getRowTotal() + ")", open);
+        tabs.addTab("Consultations en cours", open);
         tabs.addTab("Factures brouillon (" + drafts.getRowTotal() + ")", drafts);
-        Ui.layout(this, "Tableau de bord", Theme.Symbol.CALENDAR, Ui.row(), tabs, Ui.row());
+        reload.run();
+        tabs.addChangeListener(e -> {
+            if (tabs.getSelectedComponent() == open) Ui.run(this, reload);
+        });
+        Ui.layout(this, doctorId == null ? "Tableau de bord • Secrétariat" : "Tableau de bord • Médecin",
+                Theme.Symbol.CALENDAR, Ui.row(), tabs, Ui.row());
     }
 }

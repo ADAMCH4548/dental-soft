@@ -35,7 +35,7 @@ public final class AppSidebar extends JPanel {
         if (manageAccounts)
             addItem(menu, "CLINIC", "Cabinet", Theme.Symbol.SETTINGS, navigation);
         if (agenda && rights.contains("INVOICE_READ") && rights.contains("CONSULTATION_READ"))
-            addItem(menu, "DAY_VIEW", "Activité du jour", Theme.Symbol.CALENDAR, navigation);
+            addItem(menu, "DAY_VIEW", "Tableau de bord du jour", Theme.Symbol.CALENDAR, navigation);
         if (rights.contains("ANALYTICS_READ"))
             addItem(menu, "ANALYTICS", "Statistiques", Theme.Symbol.FINANCE, navigation);
         if (agenda)
@@ -43,7 +43,7 @@ public final class AppSidebar extends JPanel {
         if (manageAccounts)
             addItem(menu, "CLINIC", "Cabinet", Theme.Symbol.SETTINGS, navigation);
         if (agenda && rights.contains("INVOICE_READ") && rights.contains("CONSULTATION_READ"))
-            addItem(menu, "DAY_VIEW", "Activité du jour", Theme.Symbol.CALENDAR, navigation);
+            addItem(menu, "DAY_VIEW", "Tableau de bord du jour", Theme.Symbol.CALENDAR, navigation);
         if (rights.contains("ANALYTICS_READ"))
             addItem(menu, "ANALYTICS", "Statistiques", Theme.Symbol.FINANCE, navigation);
         if (agenda)

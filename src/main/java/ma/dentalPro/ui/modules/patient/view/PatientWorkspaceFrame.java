@@ -75,6 +75,8 @@ public class PatientWorkspaceFrame extends JFrame implements PatientsView.Action
         shell.add(new AppFooter(), BorderLayout.SOUTH);
         setContentPane(shell);
         if (manageAccounts) contextSidebar.setVisible(false);
+        else if (principal.privileges().containsAll(java.util.List.of(
+                "APPOINTMENT_READ", "INVOICE_READ", "CONSULTATION_READ"))) navigateMain("DAY_VIEW");
         else configurePatientContext();
         sessionTimer = new javax.swing.Timer(30 * 60_000,
                 event -> expireSession());
@@ -207,7 +209,8 @@ public class PatientWorkspaceFrame extends JFrame implements PatientsView.Action
                 var app = ApplicationContext.getInstance();
                 showPage(page, new ma.dentalPro.ui.modules.clinical.view.DashboardView(
                         app.getBean(AppointmentController.class), app.getBean(ConsultationController.class),
-                        app.getBean(ma.dentalPro.ui.modules.invoice.controller.api.InvoiceController.class), principal));
+                        app.getBean(ma.dentalPro.ui.modules.invoice.controller.api.InvoiceController.class),
+                        app.getBean(WaitingRoomController.class), principal));
                 sidebar.select(page);
                 configureBackContext();
             }
@@ -323,6 +326,10 @@ public class PatientWorkspaceFrame extends JFrame implements PatientsView.Action
     }
 
     private void showPage(String name, JPanel panel) {
+        for (var previous : content.getComponents()) {
+            if (name.equals(previous.getName())) content.remove(previous);
+        }
+        panel.setName(name);
         content.add(panel, name);
         cards.show(content, name);
         content.revalidate();
