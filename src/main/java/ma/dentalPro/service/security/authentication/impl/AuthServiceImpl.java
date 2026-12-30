@@ -59,7 +59,7 @@ public class AuthServiceImpl implements AuthService {
                 request.password(),
                 user.getMotDePasse()
         );
-        if (!passwordMatches) {
+        if (!passwordMatches || (user instanceof Staff staff && Boolean.FALSE.equals(staff.getActif()))) {
             ConsoleLogger.warn("Authentification refusée : identifiants incorrects");
             return AuthResult.failure("Login ou mot de passe incorrect");
         }

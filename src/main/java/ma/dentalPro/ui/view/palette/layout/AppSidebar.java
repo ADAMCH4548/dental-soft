@@ -12,7 +12,7 @@ public final class AppSidebar extends JPanel {
 
     private final Map<String, JButton> buttons = new LinkedHashMap<>();
 
-    public AppSidebar(Consumer<String> navigation) {
+    public AppSidebar(Consumer<String> navigation, boolean manageAccounts) {
         super(new BorderLayout());
         setBackground(Theme.SIDEBAR);
         setPreferredSize(new java.awt.Dimension(210, 0));
@@ -26,13 +26,16 @@ public final class AppSidebar extends JPanel {
         var menu = new JPanel(new GridLayout(0, 1, 0, Theme.SPACE_SM));
         menu.setOpaque(false);
         menu.setBorder(BorderFactory.createEmptyBorder(Theme.SPACE_MD, 0, 0, 0));
-        addItem(menu, "PATIENTS", "Patients", Theme.Symbol.PATIENT, navigation);
+        if (manageAccounts)
+            addItem(menu, "ACCOUNTS", "Comptes du personnel", Theme.Symbol.SETTINGS, navigation);
+        else
+            addItem(menu, "PATIENTS", "Patients", Theme.Symbol.PATIENT, navigation);
         addItem(menu, "CHARGES", "Charges", Theme.Symbol.PATIENT, navigation);
         addItem(menu, "DASHBOARD", "Tableau de bord", Theme.Symbol.PATIENT, navigation);
         var holder = new JPanel(new BorderLayout());
         holder.setOpaque(false); holder.add(menu, BorderLayout.NORTH);
         add(holder, BorderLayout.CENTER);
-        select("PATIENTS");
+        select(manageAccounts ? "ACCOUNTS" : "PATIENTS");
     }
 
     public void select(String page) {

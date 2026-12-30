@@ -1,6 +1,8 @@
 package ma.dentalPro.ui.modules.patient.view;
 
 import java.awt.*;
+import ma.dentalPro.ui.modules.admin.AccountController;
+import ma.dentalPro.ui.modules.admin.AccountsView;
 import javax.swing.*;
 import ma.dentalPro.config.ApplicationContext;
 import ma.dentalPro.domain.enums.RoleType;
@@ -31,6 +33,7 @@ public class PatientWorkspaceFrame extends JFrame implements PatientsView.Action
     private final JPanel content = new JPanel(cards);
     private final ContextSidebar contextSidebar = new ContextSidebar();
     private final PatientsView patientsView;
+    private final AccountsView accountsView;
     private final AppSidebar sidebar;
     private final javax.swing.Timer sessionTimer;
 
@@ -43,19 +46,24 @@ public class PatientWorkspaceFrame extends JFrame implements PatientsView.Action
         setMinimumSize(new Dimension(1120, 700));
         setExtendedState(JFrame.MAXIMIZED_BOTH);
 
-        patientsView = new PatientsView(principal, this);
+        boolean manageAccounts = principal.privileges().contains("USER_MANAGE");
+        patientsView = manageAccounts ? null : new PatientsView(principal, this);
+        accountsView = manageAccounts ? new AccountsView(
+                ApplicationContext.getInstance().getBean(AccountController.class), principal) : null;
         content.setBackground(Theme.BACKGROUND);
-        content.add(patientsView, PATIENTS);
+        if (manageAccounts) content.add(accountsView, "ACCOUNTS");
+        else content.add(patientsView, PATIENTS);
         var shell = new JPanel(new BorderLayout());
         shell.setBackground(Theme.BACKGROUND);
         shell.add(new AppHeader(principal, this::handleUserMenu), BorderLayout.NORTH);
-        sidebar = new AppSidebar(this::navigateMain);
+        sidebar = new AppSidebar(this::navigateMain, manageAccounts);
         shell.add(sidebar, BorderLayout.WEST);
         shell.add(content, BorderLayout.CENTER);
         shell.add(contextSidebar, BorderLayout.EAST);
         shell.add(new AppFooter(), BorderLayout.SOUTH);
         setContentPane(shell);
-        configurePatientContext();
+        if (manageAccounts) contextSidebar.setVisible(false);
+        else configurePatientContext();
         sessionTimer = new javax.swing.Timer(30 * 60_000,
                 event -> expireSession());
         sessionTimer.setRepeats(false);
@@ -149,7 +157,7 @@ public class PatientWorkspaceFrame extends JFrame implements PatientsView.Action
 
     private void navigateMain(String page) {
         switch (page) {
-            case PATIENTS -> showPatients();
+            case PATIENTS, "ACCOUNTS" -> showPatients();
             case "PROFILE" -> showCurrentProfile();
             case "DASHBOARD" -> { showPage("DASHBOARD", new ma.dentalPro.ui.modules.m6.view.DashboardView(ApplicationContext.getInstance().getBean(ma.dentalPro.ui.modules.m6.controller.impl.DashboardController.class))); configureBackContext(); }
             case "CHARGES" -> { showPage("CHARGES", new ma.dentalPro.ui.modules.m6.view.ChargeView(ApplicationContext.getInstance().getBean(ma.dentalPro.ui.modules.m6.controller.impl.ChargeController.class))); configureBackContext(); }
@@ -163,6 +171,12 @@ public class PatientWorkspaceFrame extends JFrame implements PatientsView.Action
     }
 
     private void showPatients() {
+        if (accountsView != null) {
+            cards.show(content, "ACCOUNTS");
+            sidebar.select("ACCOUNTS");
+            contextSidebar.setVisible(false);
+            return;
+        }
         patientsView.refresh();
         cards.show(content, PATIENTS);
         sidebar.select(PATIENTS);
@@ -229,7 +243,8 @@ public class PatientWorkspaceFrame extends JFrame implements PatientsView.Action
     }
 
     private void configureBackContext() {
-        var back = Theme.actionButton("Retour aux patients", Theme.Symbol.BACK, false);
+        contextSidebar.setVisible(true);
+        var back = Theme.actionButton(accountsView == null ? "Retour aux patients" : "Retour aux comptes", Theme.Symbol.BACK, false);
         back.addActionListener(e -> showPatients());
         contextSidebar.setActions(back);
     }

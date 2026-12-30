@@ -275,14 +275,16 @@ VALUES
     (2, 'Médecin dentiste', 'MEDECIN'),
     (3, 'Secrétaire', 'SECRETAIRE');
 
--- Privilèges limités aux deux modules effectivement présents.
+-- Privilèges des modules actifs.
 INSERT INTO privileges (id_privilege, code, libelle)
 VALUES
     (1, 'AUTH_SESSION_MANAGE', 'Se connecter et se déconnecter'),
     (2, 'PROFILE_SELF_MANAGE', 'Consulter et modifier son propre profil et son mot de passe'),
+    (3, 'USER_MANAGE', 'Gérer les comptes du personnel'),
     (9, 'PATIENT_CREATE', 'Créer une fiche patient'),
     (10, 'PATIENT_READ', 'Rechercher et consulter les informations administratives des patients'),
     (11, 'PATIENT_UPDATE', 'Modifier les informations administratives des patients'),
+    (12, 'PATIENT_DELETE', 'Supprimer une fiche patient'),
     (14, 'MEDICAL_RECORD_CREATE', 'Créer un dossier médical'),
     (15, 'MEDICAL_RECORD_READ', 'Consulter un dossier médical'),
     (16, 'MEDICAL_ANTECEDENT_MANAGE', 'Gérer les antécédents médicaux');
@@ -290,9 +292,9 @@ VALUES
 -- Attribution des privilèges aux rôles.
 INSERT INTO role_privileges (id_role, id_privilege)
 VALUES
-    (1, 1), (1, 2), (1, 9), (1, 10), (1, 11), (1, 14), (1, 15), (1, 16),
-    (2, 1), (2, 2), (2, 9), (2, 10), (2, 11), (2, 14), (2, 15), (2, 16),
-    (3, 1), (3, 2), (3, 9), (3, 10), (3, 11), (3, 14), (3, 15), (3, 16);
+    (1, 1), (1, 2), (1, 3),
+    (2, 1), (2, 2), (2, 9), (2, 10), (2, 11), (2, 12), (2, 14), (2, 15), (2, 16),
+    (3, 1), (3, 2), (3, 9), (3, 10), (3, 11), (3, 12), (3, 14), (3, 15), (3, 16);
 
 -- Comptes de démonstration. Les mots de passe sont hashés avec BCrypt, coût 10.
 INSERT INTO utilisateurs (

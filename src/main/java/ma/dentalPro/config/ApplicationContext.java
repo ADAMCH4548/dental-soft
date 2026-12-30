@@ -118,15 +118,6 @@ public class ApplicationContext {
                                         .newInstance(
                                                 repo, antecedentService, dossierMedicalService,
                                                 patientFormValidator, transactionManager);
-            PatientController controller = (PatientController)cPatientCtr
-                                        .getDeclaredConstructor(
-                                                PatientService.class,
-                                                PatientRegistrationService.class,
-                                                AntecedentService.class,
-                                                DossierMedicalService.class)
-                                        .newInstance(
-                                                service, registrationService,
-                                                antecedentService, dossierMedicalService);
             UserRepo userRepo = (UserRepo)cUserRepo
                                         .getDeclaredConstructor(Connection.class)
                                         .newInstance(connection);
@@ -146,6 +137,20 @@ public class ApplicationContext {
                                                 LoginFormValidator.class,
                                                 PasswordEncoder.class)
                                         .newInstance(userRepo, roleRepo, validator, passwordEncoder);
+            PatientController controller = (PatientController)cPatientCtr
+                                        .getDeclaredConstructor(
+                                                PatientService.class,
+                                                PatientRegistrationService.class,
+                                                AntecedentService.class,
+                                                DossierMedicalService.class, AuthService.class)
+                                        .newInstance(
+                                                service, registrationService,
+                                                antecedentService, dossierMedicalService, authService);
+            var accounts = new ma.dentalPro.service.admin.AccountService(
+                    new ma.dentalPro.repository.mySql.security.AccountRepoImpl(connection),
+                    passwordEncoder, transactionManager);
+            beansByClass.put(ma.dentalPro.ui.modules.admin.AccountController.class,
+                    new ma.dentalPro.ui.modules.admin.AccountController(accounts));
             LoginController loginController = (LoginController)cLoginController
                                         .getDeclaredConstructor(
                                                 AuthService.class,
