@@ -56,4 +56,9 @@ Pour une installation neuve, seul le schéma complet est nécessaire.
 
 Le médecin et le secrétariat retrouvent les rendez-vous, les visites ouvertes et les brouillons de facture
 dans **Activité du jour**. Le secrétariat ne reçoit pas les observations ni les diagnostics.
-Les fonctions de documents médicaux et les notifications du sprint suivant restent hors de cette livraison.
+### Ordonnances et certificats
+
+Sur une base existante, appliquez [s2_documents.sql](src/main/resources/db/s2_documents.sql)
+après les migrations précédentes. Le médecin peut ouvrir **Ordonnances et certificats** depuis
+la consultation du dossier patient. Seul le médecin responsable de la visite peut créer les documents.
+L’export PDF des documents médicaux reste prévu au sprint 3.

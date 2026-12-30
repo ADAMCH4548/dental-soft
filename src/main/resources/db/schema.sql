@@ -14,6 +14,7 @@ DROP TABLE IF EXISTS appointment;
 DROP TABLE IF EXISTS procedure_catalog;
 DROP TABLE IF EXISTS waiting_entry;
 DROP TABLE IF EXISTS clinic_info;
+DROP TABLE IF EXISTS medical_document;
 DROP TABLE IF EXISTS patient_antecedents;
 DROP TABLE IF EXISTS medecins;
 DROP TABLE IF EXISTS secretaires;
@@ -688,4 +689,16 @@ CREATE TABLE IF NOT EXISTS clinic_info (
     address VARCHAR(200) NOT NULL,
     phone   VARCHAR(30) NOT NULL,
     CONSTRAINT pk_clinic_info PRIMARY KEY (id)
+);
+
+CREATE TABLE IF NOT EXISTS medical_document (
+    id               BIGINT NOT NULL AUTO_INCREMENT,
+    consultation_id  BIGINT NOT NULL,
+    type             ENUM('PRESCRIPTION', 'CERTIFICATE') NOT NULL,
+    content          TEXT NOT NULL,
+    rest_days        INT NOT NULL DEFAULT 0,
+    created_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT pk_medical_document PRIMARY KEY (id),
+    CONSTRAINT fk_medical_document_consultation
+        FOREIGN KEY (consultation_id) REFERENCES consultation (id) ON DELETE RESTRICT
 );

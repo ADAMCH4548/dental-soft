@@ -163,6 +163,11 @@ public class ApplicationContext {
                     transactionManager, invoicePdf);
             beansByClass.put(ma.dentalPro.ui.modules.invoice.controller.api.InvoiceController.class,
                     new ma.dentalPro.ui.modules.invoice.controller.impl.InvoiceControllerImpl(invoices));
+            var documents = new ma.dentalPro.service.clinical.impl.DocumentServiceImpl(
+                    new ma.dentalPro.repository.mySql.clinical.DocumentRepoImpl(connection),
+                    new ma.dentalPro.repository.mySql.clinical.ConsultationRepoImpl(connection));
+            beansByClass.put(ma.dentalPro.ui.modules.clinical.controller.DocumentController.class,
+                    new ma.dentalPro.ui.modules.clinical.controller.DocumentController(documents));
             var clinical = new ma.dentalPro.service.clinical.impl.ConsultationServiceImpl(
                     new ma.dentalPro.repository.mySql.clinical.ConsultationRepoImpl(connection),
                     new ma.dentalPro.repository.mySql.clinical.AppointmentRepoImpl(connection),

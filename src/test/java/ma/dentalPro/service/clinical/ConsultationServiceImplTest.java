@@ -13,6 +13,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.util.List;
+import ma.dentalPro.dto.document.request.CertificateRequest;
+import ma.dentalPro.dto.document.request.PrescriptionItem;
+import ma.dentalPro.dto.document.request.PrescriptionRequest;
+import ma.dentalPro.service.clinical.impl.DocumentServiceImpl;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -71,5 +76,31 @@ class ConsultationServiceImplTest {
         service.validate(id, DOCTOR);
         assertThrows(BusinessRuleException.class, () -> service.addAct(id, DOCTOR, act(1, 1)));
         assertThrows(BusinessRuleException.class, () -> service.saveNotes(id, DOCTOR, notes("autre")));
+    }
+
+    @Test void documentsBelongToOneVisit() {
+        var docs = new DocumentServiceImpl(new DocumentRepoImpl(db.connection),
+                new ConsultationRepoImpl(db.connection));
+        var id = ready();
+        var request = new PrescriptionRequest(List.of(new PrescriptionItem("Produit test", "", "", "")));
+        docs.createPrescription(id, DOCTOR, request);
+        docs.createCertificate(id, DOCTOR, new CertificateRequest(2, "Test"));
+        var saved = docs.findByConsultation(id);
+        assertEquals(2, saved.size());
+        assertTrue(saved.stream().anyMatch(item -> item.reference().startsWith("ORD-")
+                && item.content().contains("Produit test")));
+        assertTrue(saved.stream().anyMatch(item -> item.reference().startsWith("CERT-")
+                && item.restDays() == 2));
+        assertTrue(docs.findByConsultation(ready()).isEmpty());
+    }
+
+    @Test void refusesUnauthorizedOrInvalidDocuments() {
+        var docs = new DocumentServiceImpl(new DocumentRepoImpl(db.connection),
+                new ConsultationRepoImpl(db.connection));
+        var id = ready();
+        assertThrows(BusinessRuleException.class, () -> docs.createPrescription(id, OTHER, "Test"));
+        assertThrows(BusinessRuleException.class, () -> docs.createCertificate(id, OTHER, new CertificateRequest(1, "")));
+        assertThrows(BusinessRuleException.class, () -> docs.createCertificate(id, DOCTOR, new CertificateRequest(91, "")));
+        assertTrue(docs.findByConsultation(id).isEmpty());
     }
 }

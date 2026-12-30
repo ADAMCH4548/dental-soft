@@ -71,6 +71,10 @@ public final class ConsultationDialog extends JDialog {
             }));
             bottom.add(Ui.button("Valider la consultation", Theme.Symbol.INSURANCE, true, this::validateIt));
         }
+        if (Privileges.has(user, Privileges.CONSULTATION_MANAGE)) {
+            bottom.add(Ui.button("Ordonnances et certificats", Theme.Symbol.CERTIFICATE, false,
+                    () -> DocumentsDialog.show(this, user, this.consultation)));
+        }
         bottom.add(Ui.button("Fermer", Theme.Symbol.CANCEL_ACTION, false, this::dispose));
 
         var actsPanel = new JPanel(new BorderLayout());
