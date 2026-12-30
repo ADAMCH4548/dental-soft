@@ -61,7 +61,7 @@ public class PatientWorkspaceFrame extends JFrame implements PatientsView.Action
         shell.setBackground(Theme.BACKGROUND);
         shell.add(new AppHeader(principal, this::handleUserMenu), BorderLayout.NORTH);
         sidebar = new AppSidebar(this::navigateMain, manageAccounts, CatalogController.canManage(principal),
-                principal.privileges().contains("APPOINTMENT_READ"));
+                principal.privileges().contains("APPOINTMENT_READ"), principal.privileges());
         shell.add(sidebar, BorderLayout.WEST);
         shell.add(content, BorderLayout.CENTER);
         shell.add(contextSidebar, BorderLayout.EAST);
@@ -163,6 +163,13 @@ public class PatientWorkspaceFrame extends JFrame implements PatientsView.Action
     private void navigateMain(String page) {
         switch (page) {
             case PATIENTS, "ACCOUNTS" -> showPatients();
+            case "INVOICES" -> {
+                var app = ApplicationContext.getInstance();
+                showPage(page, new ma.dentalPro.ui.modules.invoice.view.InvoicesView(
+                        app.getBean(ma.dentalPro.ui.modules.invoice.controller.api.InvoiceController.class), principal));
+                sidebar.select(page);
+                configureBackContext();
+            }
             case "APPOINTMENTS" -> {
                 var agenda = ApplicationContext.getInstance().getBean(AppointmentController.class);
                 showPage(page, new AppointmentsView(agenda, principal));

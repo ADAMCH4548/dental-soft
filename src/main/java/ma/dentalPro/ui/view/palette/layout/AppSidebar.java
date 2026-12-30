@@ -12,7 +12,7 @@ public final class AppSidebar extends JPanel {
 
     private final Map<String, JButton> buttons = new LinkedHashMap<>();
 
-    public AppSidebar(Consumer<String> navigation, boolean manageAccounts, boolean manageCatalog, boolean agenda) {
+    public AppSidebar(Consumer<String> navigation, boolean manageAccounts, boolean manageCatalog, boolean agenda, java.util.List<String> rights) {
         super(new BorderLayout());
         setBackground(Theme.SIDEBAR);
         setPreferredSize(new java.awt.Dimension(210, 0));
@@ -30,6 +30,8 @@ public final class AppSidebar extends JPanel {
             addItem(menu, "ACCOUNTS", "Comptes du personnel", Theme.Symbol.SETTINGS, navigation);
         else
             addItem(menu, "PATIENTS", "Patients", Theme.Symbol.PATIENT, navigation);
+        if (rights.contains("INVOICE_READ"))
+            addItem(menu, "INVOICES", "Factures", Theme.Symbol.FINANCE, navigation);
         if (agenda)
             addItem(menu, "APPOINTMENTS", "Rendez-vous", Theme.Symbol.PATIENT, navigation);
         if (manageCatalog)
