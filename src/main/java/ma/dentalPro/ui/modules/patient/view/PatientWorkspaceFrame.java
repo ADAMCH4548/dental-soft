@@ -1,6 +1,8 @@
 package ma.dentalPro.ui.modules.patient.view;
 
 import java.awt.*;
+import ma.dentalPro.ui.modules.clinical.controller.AppointmentController;
+import ma.dentalPro.ui.modules.clinical.view.AppointmentsView;
 import ma.dentalPro.ui.modules.clinical.controller.CatalogController;
 import ma.dentalPro.ui.modules.clinical.view.CatalogView;
 import ma.dentalPro.ui.modules.admin.AccountController;
@@ -58,7 +60,8 @@ public class PatientWorkspaceFrame extends JFrame implements PatientsView.Action
         var shell = new JPanel(new BorderLayout());
         shell.setBackground(Theme.BACKGROUND);
         shell.add(new AppHeader(principal, this::handleUserMenu), BorderLayout.NORTH);
-        sidebar = new AppSidebar(this::navigateMain, manageAccounts, CatalogController.canManage(principal));
+        sidebar = new AppSidebar(this::navigateMain, manageAccounts, CatalogController.canManage(principal),
+                principal.privileges().contains("APPOINTMENT_READ"));
         shell.add(sidebar, BorderLayout.WEST);
         shell.add(content, BorderLayout.CENTER);
         shell.add(contextSidebar, BorderLayout.EAST);
@@ -160,6 +163,12 @@ public class PatientWorkspaceFrame extends JFrame implements PatientsView.Action
     private void navigateMain(String page) {
         switch (page) {
             case PATIENTS, "ACCOUNTS" -> showPatients();
+            case "APPOINTMENTS" -> {
+                var agenda = ApplicationContext.getInstance().getBean(AppointmentController.class);
+                showPage(page, new AppointmentsView(agenda, principal));
+                sidebar.select(page);
+                configureBackContext();
+            }
             case "CATALOG" -> {
                 if (!CatalogController.canManage(principal)) return;
                 var catalog = ApplicationContext.getInstance().getBean(CatalogController.class);

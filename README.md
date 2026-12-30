@@ -27,3 +27,10 @@ Sur une base existante, exécutez [s1_catalogue.sql](src/main/resources/db/s1_ca
 puis reconnectez-vous pour recharger les privilèges. Ce script conserve les tarifs existants.
 
 Lancez `mvn test` pour vérifier les modules avec une base H2 temporaire.
+
+### Agenda
+
+Sur une installation existante, appliquez [s1_agenda.sql](src/main/resources/db/s1_agenda.sql)
+puis reconnectez-vous. Le médecin et le secrétariat peuvent planifier les rendez-vous,
+consulter la semaine et annuler une réservation. La table consultation permet à l’agenda
+de détecter les visites liées. La saisie clinique relève du sprint suivant.
