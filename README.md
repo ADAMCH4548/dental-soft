@@ -34,3 +34,12 @@ Sur une installation existante, appliquez [s1_agenda.sql](src/main/resources/db/
 puis reconnectez-vous. Le médecin et le secrétariat peuvent planifier les rendez-vous,
 consulter la semaine et annuler une réservation. La table consultation permet à l’agenda
 de détecter les visites liées. La saisie clinique relève du sprint suivant.
+
+### Calcul des factures
+
+Sur une base existante, exécutez [s1_factures.sql](src/main/resources/db/s1_factures.sql)
+après les migrations du catalogue et de l’agenda. Pour une installation neuve, utilisez simplement le schéma complet.
+
+Le service `InvoiceDraftService` crée un brouillon à partir des actes d’une consultation validée.
+Il conserve les prix appliqués et refuse une deuxième facture pour la même consultation.
+Le sprint 1 couvre le calcul et la persistance. L’écran de facturation, la validation et l’export PDF relèvent du sprint 2.

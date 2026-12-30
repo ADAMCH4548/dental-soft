@@ -146,6 +146,11 @@ public class ApplicationContext {
                                         .newInstance(
                                                 service, registrationService,
                                                 antecedentService, dossierMedicalService, authService);
+            beansByClass.put(ma.dentalPro.service.invoice.impl.InvoiceDraftService.class,
+                    new ma.dentalPro.service.invoice.impl.InvoiceDraftService(
+                            new ma.dentalPro.repository.mySql.invoice.InvoiceRepoImpl(connection),
+                            new ma.dentalPro.repository.mySql.invoice.BillableConsultationRepoImpl(connection),
+                            transactionManager));
             var agenda = new ma.dentalPro.service.clinical.impl.AppointmentServiceImpl(
                     new ma.dentalPro.repository.mySql.clinical.AppointmentRepoImpl(connection),
                     new ma.dentalPro.repository.mySql.clinical.ReferenceRepoImpl(connection), transactionManager);
