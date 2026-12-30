@@ -1,7 +1,6 @@
 package ma.dentalPro.ui.modules.patient.view;
 
 import java.awt.*;
-import ma.dentalPro.ui.modules.clinical.view.PatientHistoryView;
 import ma.dentalPro.ui.modules.clinical.controller.WaitingRoomController;
 import ma.dentalPro.ui.modules.clinical.controller.ConsultationController;
 import ma.dentalPro.ui.modules.clinical.controller.AppointmentController;
@@ -62,7 +61,12 @@ public class PatientWorkspaceFrame extends JFrame implements PatientsView.Action
         else content.add(patientsView, PATIENTS);
         var shell = new JPanel(new BorderLayout());
         shell.setBackground(Theme.BACKGROUND);
-        shell.add(new AppHeader(principal, this::handleUserMenu), BorderLayout.NORTH);
+        var header = new JPanel(new BorderLayout());
+        header.add(new AppHeader(principal, this::handleUserMenu), BorderLayout.NORTH);
+        if (principal.role() == RoleType.SECRETAIRE && principal.privileges().contains("APPOINTMENT_READ"))
+            header.add(new ma.dentalPro.ui.modules.clinical.view.PatientCallBanner(
+                    ApplicationContext.getInstance().getBean(WaitingRoomController.class), principal), BorderLayout.SOUTH);
+        shell.add(header, BorderLayout.NORTH);
         sidebar = new AppSidebar(this::navigateMain, manageAccounts, CatalogController.canManage(principal),
                 principal.privileges().contains("APPOINTMENT_READ"), principal.privileges());
         shell.add(sidebar, BorderLayout.WEST);
@@ -147,7 +151,7 @@ public class PatientWorkspaceFrame extends JFrame implements PatientsView.Action
         var details = new PatientDetailsPanel(patient,
                 this::showPatients, () -> showMedicalRecord(patientId), () -> editPatient(patientId));
         details.addHistoryAction(() -> ma.dentalPro.ui.modules.common.Ui.run(this, () -> {
-            showPage("HISTORY", new PatientHistoryView(patientId, patient.nomComplet(), principal));
+            showPage("HISTORY", new ma.dentalPro.ui.modules.clinical.view.PatientHistoryView(patientId, patient.nomComplet(), principal));
             configureBackContext();
         }));
         showPage("DETAILS", details);
