@@ -1,6 +1,7 @@
 package ma.dentalPro.ui.modules.patient.view;
 
 import java.awt.*;
+import ma.dentalPro.ui.modules.clinical.view.PatientHistoryView;
 import ma.dentalPro.ui.modules.clinical.controller.WaitingRoomController;
 import ma.dentalPro.ui.modules.clinical.controller.ConsultationController;
 import ma.dentalPro.ui.modules.clinical.controller.AppointmentController;
@@ -142,8 +143,14 @@ public class PatientWorkspaceFrame extends JFrame implements PatientsView.Action
     }
 
     @Override public void showDetails(long patientId) {
-        showPage("DETAILS", new PatientDetailsPanel(controller.findById(patientId),
-                this::showPatients, () -> showMedicalRecord(patientId), () -> editPatient(patientId)));
+        var patient = controller.findById(patientId);
+        var details = new PatientDetailsPanel(patient,
+                this::showPatients, () -> showMedicalRecord(patientId), () -> editPatient(patientId));
+        details.addHistoryAction(() -> ma.dentalPro.ui.modules.common.Ui.run(this, () -> {
+            showPage("HISTORY", new PatientHistoryView(patientId, patient.nomComplet(), principal));
+            configureBackContext();
+        }));
+        showPage("DETAILS", details);
         configureBackContext();
     }
 

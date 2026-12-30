@@ -16,15 +16,14 @@ public class MedicalRecordPanel extends JPanel {
         this(patient, back, edit, null);
     }
 
-    public MedicalRecordPanel(PatientDetailsDto patient, Runnable back, Runnable edit, JPanel visits) {
+    public MedicalRecordPanel(PatientDetailsDto patient, Runnable back, Runnable edit, JComponent consultations) {
         super(new BorderLayout(Theme.SPACE_MD, Theme.SPACE_MD));
         setBackground(Theme.BACKGROUND);
         setBorder(BorderFactory.createEmptyBorder(
                 Theme.SPACE_MD, Theme.SPACE_MD, Theme.SPACE_MD, Theme.SPACE_MD));
         add(buildHeader(patient, back, edit), BorderLayout.NORTH);
         add(buildPatientProfile(patient), BorderLayout.WEST);
-        add(buildMedicalTabs(visits), BorderLayout.CENTER);
-        add(buildStatistics(), BorderLayout.SOUTH);
+        add(buildMedicalTabs(consultations), BorderLayout.CENTER);
     }
 
     private JPanel buildHeader(PatientDetailsDto patient, Runnable back, Runnable edit) {
@@ -70,22 +69,34 @@ public class MedicalRecordPanel extends JPanel {
         profileLine(fields, "Mutuelle", patient.mutuelle(), Theme.Symbol.INSURANCE);
         profile.add(fields, BorderLayout.CENTER);
 
-        var alerts = patient.antecedents().stream()
-                .sorted(java.util.Comparator.comparing(item -> item.priorite()))
-                .map(item -> "[" + item.priorite() + "] " + item.libelle()).toList();
-        profile.add(ma.dentalPro.ui.modules.clinical.view.AntecedentAlert.of(alerts), BorderLayout.SOUTH);
+        var risks = new JPanel(new GridLayout(0, 1, 0, Theme.SPACE_XS)); risks.setOpaque(false);
+        var riskTitle = new JLabel("Antécédents importants",
+                Theme.symbol(Theme.Symbol.ANTECEDENT, 17, Theme.ERROR), JLabel.LEFT);
+        riskTitle.setFont(Theme.font(java.awt.Font.BOLD, 14)); risks.add(riskTitle);
+        if (patient.antecedents().isEmpty()) {
+            risks.add(new JLabel("Aucun antécédent déclaré"));
+        } else {
+            patient.antecedents().forEach(item -> {
+                var label = new JLabel("• [" + item.priorite() + "] " + item.libelle());
+                label.setFont(Theme.font(java.awt.Font.PLAIN, 12));
+                label.setForeground(item.priorite().name().equals("CRITIQUE") ? Theme.ERROR : Theme.TEXT);
+                risks.add(label);
+            });
+        }
+        profile.add(risks, BorderLayout.SOUTH);
         return profile;
     }
 
-    private JTabbedPane buildMedicalTabs(JPanel visits) {
+    private JTabbedPane buildMedicalTabs(JComponent consultations) {
         var tabs = new JTabbedPane(JTabbedPane.TOP, JTabbedPane.SCROLL_TAB_LAYOUT);
         tabs.setFont(Theme.font(java.awt.Font.BOLD, 14));
         tabs.setBackground(Theme.SURFACE); tabs.setForeground(Theme.TEXT);
         addTab(tabs, "Rendez-vous", Theme.Symbol.APPOINTMENT,
                 "Les rendez-vous de ce patient apparaîtront ici.");
-        if (visits != null) tabs.addTab("Consultations", visits);
-        else addTab(tabs, "Consultations", Theme.Symbol.CONSULTATION,
-                "L'historique des consultations apparaîtra ici.");
+        if (consultations != null) {
+            tabs.addTab("Consultations", Theme.symbol(Theme.Symbol.CONSULTATION, 17, Theme.PRIMARY), consultations);
+            tabs.setSelectedComponent(consultations);
+        }
         addTab(tabs, "Ordonnances", Theme.Symbol.PRESCRIPTION,
                 "Les prescriptions et ordonnances apparaîtront ici.");
         addTab(tabs, "Certificats", Theme.Symbol.CERTIFICATE,
@@ -103,28 +114,6 @@ public class MedicalRecordPanel extends JPanel {
         message.setVerticalTextPosition(JLabel.BOTTOM); message.setIconTextGap(Theme.SPACE_MD);
         empty.add(message);
         tabs.addTab(title, Theme.symbol(symbol, 17, Theme.PRIMARY), empty);
-    }
-
-    private JPanel buildStatistics() {
-        var footer = new JPanel(new FlowLayout(FlowLayout.CENTER, Theme.SPACE_MD, 0));
-        footer.setOpaque(false);
-        footer.add(stat("0", "Rendez-vous", Theme.Symbol.APPOINTMENT));
-        footer.add(stat("0", "Consultations", Theme.Symbol.CONSULTATION));
-        footer.add(stat("0", "Ordonnances", Theme.Symbol.PRESCRIPTION));
-        footer.add(stat("0", "Certificats", Theme.Symbol.CERTIFICATE));
-        footer.add(stat("0,00 DH", "Solde", Theme.Symbol.FINANCE));
-        return footer;
-    }
-
-    private JPanel stat(String value, String label, Theme.Symbol symbol) {
-        var card = new JPanel(new GridLayout(0, 1)); card.setBackground(Theme.SURFACE);
-        card.setPreferredSize(new Dimension(145, 62));
-        card.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
-        var number = new JLabel(value, Theme.symbol(symbol, 15, Theme.ACCENT), JLabel.CENTER);
-        number.setFont(Theme.font(java.awt.Font.BOLD, 17)); number.setForeground(Theme.PRIMARY);
-        var caption = new JLabel(label, JLabel.CENTER); caption.setForeground(Theme.TEXT_MUTED);
-        caption.setFont(Theme.font(java.awt.Font.PLAIN, 11)); card.add(number); card.add(caption);
-        return card;
     }
 
     private void profileLine(JPanel panel, String label, Object content, Theme.Symbol symbol) {

@@ -60,7 +60,16 @@ public class PatientDetailsPanel extends JPanel {
 
         var dossier = Theme.actionButton("Ouvrir le dossier médical", Theme.Symbol.DOSSIER, true);
         dossier.addActionListener(event -> medicalRecord.run());
-        add(dossier, BorderLayout.SOUTH);
+        var footer = new JPanel();
+        footer.add(dossier);
+        add(footer, BorderLayout.SOUTH);
+    }
+
+    public void addHistoryAction(Runnable history) {
+        var button = Theme.actionButton("Historique du patient", Theme.Symbol.CLOCK, false);
+        button.addActionListener(event -> history.run());
+        var footer = (JPanel) ((BorderLayout) getLayout()).getLayoutComponent(BorderLayout.SOUTH);
+        footer.add(button);
     }
 
     private void addField(JPanel panel, String label, Object value, Theme.Symbol symbol) {
